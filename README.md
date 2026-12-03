@@ -31,7 +31,7 @@ The battery pack is based on the **Samsung INR21700-40T** lithium-ion cell.
 | Maximum Cell Voltage | 4.2 V |
 | Pack Energy | Approximately 8.6 kWh |
 
-### Battery Configuration and Modeling
+### Battery Configuration and Modeling by (Battery Builder)
 
 The battery pack was constructed using **MATLAB Simscape Battery Builder** through a hierarchical modeling approach.
 
@@ -96,23 +96,50 @@ The first image shows the **generated Simscape-compatible battery block**, while
 </table>
 The battery model includes electrical parameters, temperature-dependent open-circuit voltage characteristics, thermal properties, and geometric configuration.
 
-## Electrical and Thermal Modeling
+## Battery Thermal Management Model
+<img width="400" height="300" alt="image" src="https://github.com/user-attachments/assets/7b9e1aab-40ef-4ee6-bc90-73eca1a26f72" /> <img width="300" height="300" alt="image" src="https://github.com/user-attachments/assets/a4d70481-02a8-4278-b6b5-710705a204a2" /> 
 
-The battery model incorporates:
+The battery pack is air-cooled using a fan array. The cooling system is modeled
+in Simscape and coupled to the battery thermal model, so cell temperature
+responds to both heat generation and forced convection.
 
-- State-of-charge-dependent open-circuit voltage characteristics.
-- Temperature-dependent battery electrical parameters.
-- Electrical behavior and energy storage.
-- Thermal mass and heat generation.
-- Heat dissipation and cooling considerations.
-- Battery geometry and thermal conduction paths.
+<table>
+<tr>
+<td width="50%"><img src="https://github.com/user-attachments/assets/cf87a26a-f291-4c31-9d09-4b1b44fdeed8" width="100%" /></td>
+<td width="50%"><img  src="https://github.com/user-attachments/assets/c1b328ed-f0b9-4a58-b7eb-d24d1ef151f8"  width="100%" /></td>
+</tr>
+</table>
+*Left: battery system (pack model, SOC/voltage/temperature outputs). Right: cooling fan subsystem.*
 
-Cooling fan positioning and airflow considerations were also incorporated into the thermal modeling approach.
+### How it works
+1. The battery pack receives the load current from the motor and generates heat.
+2. Battery temperature (K) is fed to a relay-based fan controller that switches the fans on and off [thresholds: ON at __ °C, OFF at __ °C].
+3. An air-flow block uses the fan air speed and the ambient air temperature (from a temperature sensor) to compute the convective heat transfer coefficient (`HC_air`) and the outlet air temperature (`T_air_out`).
+4. Both values return to the battery thermal model, closing the thermal loop.
+
+### Cooling Parameters (`air_variables.m`)
+
+| Parameter | Value |
+|---|---|
+| Pack dimensions (L × W × H) | 0.21 × 0.42 × 0.21 m |
+| Fan model | PFR0912XHE-SP00 (92 mm) |
+| Fan airflow (per fan) | 185.55 CFM |
+| Fan arrangement | 3 fans per row × 2 rows = 6 fans |
+| Total airflow | ≈ 1113 CFM (≈ 0.525 m³/s) |
+| Pack flow cross-section | 0.0882 m² (0.42 × 0.21 m) |
+| Resulting air speed | ≈ 5.96 m/s |
+| Nominal heat transfer coefficient | 25·√v ≈ 61 W/(m²·K) |
+| Minimum heat transfer coefficient | 5 W/(m²·K) |
+| Air density / specific heat | 1.225 kg/m³ / 1005 J/(kg·K) |
+
+### Assumptions
+- Fan airflow is based on the manufacturer's free-air rating; real flow through the pack will be lower because of pressure drop.
+- Heat transfer coefficient follows a velocity-dependent correlation with a lower bound to avoid unrealistic values at low air speeds.
+- Ambient air temperature is [constant at __ °C].
 
 ## Driving Cycle Generation and Battery Evaluation
 
 The vehicle speed profile obtained from the OptimumLap Silverstone simulation was used as a driving-cycle input for the EV powertrain and battery modelling.
-
 This allowed the battery pack model to be evaluated under a representative Formula Student track-driving scenario rather than relying exclusively on constant-speed operating conditions.
 <img width="1088" height="517" alt="image" src="https://github.com/user-attachments/assets/591f6137-423e-4896-bcaa-f26fe41bcca9" />
 The simulation computed the fastest possible lap based on vehicle dynamics and track layout, 
@@ -122,6 +149,9 @@ to minimize lap time
 <img width="1068" height="550" alt="image" src="https://github.com/user-attachments/assets/fc164211-7ba4-46f9-8b29-e19832a1da6a" />
 
 <img width="947" height="575" alt="image" src="https://github.com/user-attachments/assets/6a192065-9b59-4cc2-b884-0ebd27e9040e" />
+
+Generated excel sheet from optimum lap for model Drive Cycle: 
+<img width="300" height="200" alt="image" src="https://github.com/user-attachments/assets/b3afabf3-2a30-4f0f-9c03-80e40d42a4df" /> <img width="900" height="300" alt="image" src="https://github.com/user-attachments/assets/2a491b38-5fdf-4b3d-94a5-51c4d2317440" />
 
 ## EV Powertrain Simulation
 
