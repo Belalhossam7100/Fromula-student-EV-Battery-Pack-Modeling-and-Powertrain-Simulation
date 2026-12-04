@@ -260,14 +260,13 @@ of 50 km/h in the Simulink model.
 | Regulation limit | 2,400 s |
 | Margin to limit | ≈ 785 s |
 | Peak battery temperature | < 35 °C |
-| SOC at end of run | [ ] % |
+| SOC at end of run | [40] % |
 
-<img src="images/endurance_speed_distance.png" width="100%" />
-
+Model Results:
+<img  src="https://github.com/user-attachments/assets/1cc1220a-2c7e-43c9-ac14-6e8e840b6303" width="100%" />
 *Vehicle speed and cumulative distance over the 22 km run.*
 
-<img src="images/endurance_soc_temperature.png" width="100%" />
-
+<img src="https://github.com/user-attachments/assets/3dfc4078-801c-4938-86b1-d002e2317548" width="100%" />
 *Battery temperature and state of charge during the run.*
 
 ### Findings
@@ -276,7 +275,7 @@ of 50 km/h in the Simulink model.
 - **Thermal behavior:** battery temperature stays below 35 °C, so the air-cooling
   system is sufficient under sustained operation.
 - **State of charge:** SOC falls gradually and predictably, so the pack
-  completes the event with [ ]% remaining, which validates the energy model.
+  completes the event with [40]% remaining, which validates the energy model.
 
 **Conclusion:** the 8.6 kWh, 120s5p pack and its cooling system can complete
 a full Formula Student endurance event within the thermal and energy limits.
