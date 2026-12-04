@@ -1,5 +1,6 @@
 # EV Battery Pack Modeling and Powertrain Simulation
 ### Formula Student Electric Vehicle – MATLAB, Simulink & Simscape
+<img width="1784" height="646" alt="image" src="https://github.com/user-attachments/assets/8baff72d-fb9e-406d-a2ba-1f590be1789b" />
 
 ## Project Overview
 
@@ -137,42 +138,156 @@ responds to both heat generation and forced convection.
 - Heat transfer coefficient follows a velocity-dependent correlation with a lower bound to avoid unrealistic values at low air speeds.
 - Ambient air temperature is [constant at __ °C].
 
-## Driving Cycle Generation and Battery Evaluation
+## Driving Cycle Generation (OptimumLap → Simulink)
 
-The vehicle speed profile obtained from the OptimumLap Silverstone simulation was used as a driving-cycle input for the EV powertrain and battery modelling.
-This allowed the battery pack model to be evaluated under a representative Formula Student track-driving scenario rather than relying exclusively on constant-speed operating conditions.
-<img width="1088" height="517" alt="image" src="https://github.com/user-attachments/assets/591f6137-423e-4896-bcaa-f26fe41bcca9" />
-The simulation computed the fastest possible lap based on vehicle dynamics and track layout, 
-highlighting how the car would optimally accelerate and decelerate through different sections 
-to minimize lap time
+To evaluate the powertrain and battery under realistic conditions rather than
+constant-speed operation, the vehicle speed profile was generated in **OptimumLap**
+on the **Silverstone National Circuit** (Formula Student UK) and used as the
+driving-cycle input of the Simulink model.
 
-<img width="1068" height="550" alt="image" src="https://github.com/user-attachments/assets/fc164211-7ba4-46f9-8b29-e19832a1da6a" />
+**Workflow:** Track definition → Lap simulation → Export to Excel → Simulink driver input
 
-<img width="947" height="575" alt="image" src="https://github.com/user-attachments/assets/6a192065-9b59-4cc2-b884-0ebd27e9040e" />
+### Step 1: Track Definition
+The Silverstone National Circuit was defined in OptimumLap as a closed circuit
+in the forward direction.
 
-Generated excel sheet from optimum lap for model Drive Cycle: 
-<img width="300" height="200" alt="image" src="https://github.com/user-attachments/assets/b3afabf3-2a30-4f0f-9c03-80e40d42a4df" /> <img width="900" height="300" alt="image" src="https://github.com/user-attachments/assets/2a491b38-5fdf-4b3d-94a5-51c4d2317440" />
+<img src="https://github.com/user-attachments/assets/591f6137-423e-4896-bcaa-f26fe41bcca9" width="100%" />
 
-## EV Powertrain Simulation
+*OptimumLap track setup: Silverstone National Circuit, United Kingdom.*
 
-The generated Simscape battery model was integrated into a larger Simulink vehicle simulation environment.
+### Step 2: Lap Simulation
+OptimumLap computes the fastest possible lap from the vehicle dynamics and the
+track layout, showing where the car accelerates and brakes to minimize lap time.
 
-The integrated simulation includes:
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="https://github.com/user-attachments/assets/fc164211-7ba4-46f9-8b29-e19832a1da6a" width="100%" />
+<br><em>Speed vs. elapsed distance</em>
+</td>
+<td width="50%" align="center">
+<img src="https://github.com/user-attachments/assets/6a192065-9b59-4cc2-b884-0ebd27e9040e" width="100%" />
+<br><em>Track map colored by speed (≈ 81 to 106 km/h)</em>
+</td>
+</tr>
+</table>
 
-- **Battery Pack Model:** Represents the electrical and thermal behavior of the Samsung 40T battery pack.
-- **Motor Model:** Represents the traction motor response to vehicle power and torque demands.
-- **Vehicle Dynamics Model:** Simulates vehicle response to traction and braking forces.
+| Metric | Value |
+|---|---|
+| Minimum speed | ≈ 80.9 km/h |
+| Maximum speed | ≈ 105.7 km/h |
+| Lap time | ≈ 90 s |
+| Lap distance | ≈ 2.6 km |
 
+### Step 3: Export to Excel
+The speed-vs-time data from OptimumLap was exported to an Excel sheet and
+formatted as the drive-cycle file for the model.
+
+<img width="1000" height="400" alt="image" src="https://github.com/user-attachments/assets/816311af-8310-4e08-ae6b-ba0ca5ca246d" />
+
+*Drive-cycle data exported from OptimumLap.*
+
+### Step 4: Simulink Driver Input
+The file is loaded by the **Driver Input** block as the reference speed (`RefSpd`).
+The block compares it with the actual vehicle speed and generates the
+accelerator and brake pedal commands.
+
+<img src= "https://github.com/user-attachments/assets/b20009eb-2423-40d3-b7a0-6c98617f1a12"  width="60%" />
+
+*Driver Input block with the reference drive cycle.*
+
+## Endurance Validation: Battery SOC and Thermal Behavior
+
+### Why the Endurance Event?
+The Formula Student endurance event is the most demanding test of an electric
+vehicle's energy and thermal design:
+
+- **Long continuous duration:** about 22 km (~27 laps of approximately 1 km), with no
+  cooling breaks, so heat accumulates in the pack.
+- **Hard energy budget:** the whole distance must be completed on the 8.6 kWh pack,
+  so the SOC test shows whether the pack is sized correctly.
+- **Strict classification rule:** a car that cannot keep its lap times within
+  **145% of the fastest lap** must leave the event.
+
+If the battery runs out of energy or overheats, the car fails endurance, which
+makes this the right scenario for testing the pack and its cooling system.
+
+### Regulation Limits (Formula Student)
+
+| Item | Value |
+|---|---|
+| Event distance | ≈ 22 km |
+| Lap length | ≈ 1 km |
+| Lap time limit | 145% of the fastest lap |
+| Maximum time for 22 km | ≈ 2,400 s (40 min) |
+| Minimum average speed to stay classified | ≈ 33 km/h (22 km ÷ 2,400 s) |
+
+### Benchmark: Formula Student 2024 Endurance
+
+<table>
+<tr>
+<td width="55%" valign="top">
+
+Timing data from the 2024 endurance event was used to define realistic targets.
+
+| Item | Value |
+|---|---|
+| Fastest 22 km finish | ≈ 1,649 s (adjusted 1,655 s) |
+| Maximum allowed time (145%) | 2,400 s |
+| Winner's average speed | ≈ 48 km/h |
+
+Because the winning average speed is about 48 km/h, a **50 km/h** test target is
+slightly more demanding than the best real result, so it is a conservative
+(worst-case) test of the battery.
+
+</td>
+<td width="45%" align="center" valign="middle">
+<img src="https://github.com/user-attachments/assets/a26c98db-5e9a-42e9-a61c-1817fd37c012" width="100%" />
+<br><em>Formula Student 2024 endurance results.</em>
+</td>
+</tr>
+</table>
+
+### Test Scenario: 50 km/h Endurance Simulation
+The full 22 km endurance distance was simulated with a maximum vehicle speed
+of 50 km/h in the Simulink model.
+
+| Result | Value |
+|---|---|
+| Distance completed | 22 km |
+| Total time | ≈ 1,615 s (26 min 55 s) |
+| Average speed | ≈ 49 km/h |
+| Regulation limit | 2,400 s |
+| Margin to limit | ≈ 785 s |
+| Peak battery temperature | < 35 °C |
+| SOC at end of run | [ ] % |
+
+<img src="images/endurance_speed_distance.png" width="100%" />
+
+*Vehicle speed and cumulative distance over the 22 km run.*
+
+<img src="images/endurance_soc_temperature.png" width="100%" />
+
+*Battery temperature and state of charge during the run.*
+
+### Findings
+- **Speed and distance:** the car holds a steady pace close to 50 km/h and
+  completes the full distance well inside the regulation limit.
+- **Thermal behavior:** battery temperature stays below 35 °C, so the air-cooling
+  system is sufficient under sustained operation.
+- **State of charge:** SOC falls gradually and predictably, so the pack
+  completes the event with [ ]% remaining, which validates the energy model.
+
+**Conclusion:** the 8.6 kWh, 120s5p pack and its cooling system can complete
+a full Formula Student endurance event within the thermal and energy limits.
 
 ## Running the Simulation
 
 ### Software Requirements
-
+- OptimumLap
 - MATLAB
 - Simulink
-- Simscape
-- Simscape Battery
-- Required MATLAB toolboxes and dependencies for the model
+- Simscape and Simscape Battery
 
 ### Execution Procedure
 
@@ -186,26 +301,4 @@ The integrated simulation includes:
 
 **Important:** Preserve the original folder structure and all required Battery Builder-generated files to maintain model dependencies.
 
-## Tools and Technologies
 
-- MATLAB
-- Simulink
-- Simscape
-- Simscape Battery
-- Simscape Battery Builder
-- OptimumLap
-- Formula Student Vehicle Dynamics
-
-## Project Documentation
-
-The accompanying engineering report documents the battery pack design, cell characterization, electrical and thermal modeling, geometric configuration, Simscape model generation, and EV powertrain simulation.
-
-## Application
-
-This project was developed as part of a Formula Student Electric Vehicle powertrain design and simulation study, focusing on battery system modeling and vehicle-level performance evaluation under realistic racing conditions.
-
----
-
-**Author:** Belal Hossam El-Din Farouk
-
-**Field:** Automotive Engineering | Electric Vehicle Powertrain | Battery Modeling and Simulation
